@@ -1,0 +1,26 @@
+flowchart TB
+    subgraph clientes["Clientes"]
+        nav["Navegador"]
+        esc["Escritorio<br/>Java 21 + JavaFX"]
+        mov["Móvil<br/>Kotlin + Compose"]
+    end
+    subgraph backend["Backend · Python + FastAPI"]
+        web["web/routes<br/>páginas HTML"]
+        api["routers/api<br/>API REST"]
+        sch["schemas<br/>validación de datos"]
+        seg["security<br/>claves y tokens"]
+        srv["services/tickets<br/>reglas de negocio"]
+        orm["models + database<br/>SQLAlchemy"]
+    end
+    bd[("SQLite o<br/>PostgreSQL")]
+    nav -->|HTML| web
+    esc -->|JSON| api
+    mov -->|JSON| api
+    api --> sch
+    web --> sch
+    api --> seg
+    web --> seg
+    api --> srv
+    web --> srv
+    srv --> orm
+    orm --> bd

@@ -1,0 +1,61 @@
+classDiagram
+    direction LR
+    class Agente {
+        +int id
+        +str nombre
+        +str correo
+        +str clave_hash
+        +Rol rol
+    }
+    class Cliente {
+        +int id
+        +str empresa
+        +str ciudad
+    }
+    class Categoria {
+        +int id
+        +str nombre
+    }
+    class Ticket {
+        +int id
+        +str asunto
+        +str descripcion
+        +Prioridad prioridad
+        +Estado estado
+        +datetime creado_en
+        +datetime resuelto_en
+    }
+    class ServicioTickets {
+        <<service>>
+        +crear_ticket()
+        +obtener_ticket()
+        +listar_tickets()
+        +cambiar_estado()
+        +calcular_metricas()
+    }
+    class Estado {
+        <<enumeration>>
+        ABIERTO
+        EN_PROCESO
+        RESUELTO
+        CERRADO
+    }
+    class Prioridad {
+        <<enumeration>>
+        BAJA
+        MEDIA
+        ALTA
+        CRITICA
+    }
+    class Rol {
+        <<enumeration>>
+        AGENTE
+        SUPERVISOR
+    }
+    Cliente "1" --> "0..*" Ticket : solicita
+    Categoria "1" --> "0..*" Ticket : clasifica
+    Agente "0..1" --> "0..*" Ticket : atiende
+    Ticket ..> Estado
+    Ticket ..> Prioridad
+    Rol <.. Agente
+    ServicioTickets ..> Ticket : gestiona

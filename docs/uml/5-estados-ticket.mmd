@@ -1,0 +1,12 @@
+stateDiagram-v2
+    direction LR
+    state "Abierto" as abierto
+    state "En proceso" as proceso
+    state "Resuelto" as resuelto
+    state "Cerrado" as cerrado
+    [*] --> abierto : crear
+    abierto --> proceso : atender
+    proceso --> resuelto : resolver / registra fecha
+    resuelto --> cerrado : cerrar
+    resuelto --> proceso : reabrir / borra fecha
+    cerrado --> [*]

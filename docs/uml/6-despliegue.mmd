@@ -1,0 +1,21 @@
+flowchart LR
+    subgraph pc["Equipo del agente · Windows"]
+        nav["Navegador"]
+        jar["mesa-ayuda-escritorio.jar<br/>JRE 21"]
+    end
+    subgraph cel["Dispositivo Android 8 o superior"]
+        apk["app-debug.apk"]
+    end
+    subgraph srv["Servidor · Python 3.12"]
+        uvi["Uvicorn + FastAPI<br/>puerto 8800"]
+        bd[("SQLite o PostgreSQL")]
+    end
+    subgraph gh["GitHub"]
+        repo["Repositorio mesa-ayuda"]
+        ci["GitHub Actions<br/>pruebas y compilación"]
+    end
+    nav -->|HTTP| uvi
+    jar -->|HTTP + JSON| uvi
+    apk -->|HTTP local o HTTPS| uvi
+    uvi --> bd
+    repo --> ci

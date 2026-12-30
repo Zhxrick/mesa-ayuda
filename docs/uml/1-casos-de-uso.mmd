@@ -1,0 +1,20 @@
+flowchart LR
+    agente["«actor»<br/>Agente de soporte"]
+    supervisor["«actor»<br/>Supervisor"]
+    subgraph sistema["Mesa de Ayuda"]
+        cu1(["Iniciar sesión"])
+        cu2(["Consultar tickets"])
+        cu3(["Filtrar por estado"])
+        cu4(["Crear ticket"])
+        cu5(["Cambiar estado del ticket"])
+        cu6(["Consultar métricas"])
+        cu7(["Validar flujo de estados"])
+    end
+    supervisor -->|hereda de| agente
+    agente --- cu1
+    agente --- cu2
+    agente --- cu4
+    agente --- cu5
+    agente --- cu6
+    cu3 -.->|extiende| cu2
+    cu5 -.->|incluye| cu7

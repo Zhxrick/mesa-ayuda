@@ -1,0 +1,26 @@
+sequenceDiagram
+    actor A as Agente
+    participant C as Cliente (escritorio o móvil)
+    participant R as API REST
+    participant S as Servicio de tickets
+    participant B as Base de datos
+    A->>C: Elige el nuevo estado
+    C->>R: PATCH o POST /api/tickets/{id}/estado + token
+    R->>R: Valida el token y los datos
+    alt Token inválido
+        R-->>C: 401 No autorizado
+    else Token válido
+        R->>S: cambiar_estado(id, estado)
+        S->>B: Busca el ticket
+        B-->>S: Ticket
+        alt Transición no permitida
+            S-->>R: ReglaNegocioError
+            R-->>C: 409 con el motivo
+            C-->>A: Muestra el motivo
+        else Transición permitida
+            S->>B: Guarda estado y fecha de resolución
+            S-->>R: Ticket actualizado
+            R-->>C: 200 OK
+            C-->>A: Lista actualizada
+        end
+    end

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block contenido %}
+<section class="metricas">
+  <div class="metrica"><span class="valor">{{ metricas.total }}</span><span>Tickets</span></div>
+  {% for estado, cantidad in metricas.por_estado.items() %}
+    <div class="metrica"><span class="valor">{{ cantidad }}</span><span>{{ estado | replace('_', ' ') }}</span></div>
+  {% endfor %}
+  <div class="metrica">
+    <span class="valor">{{ metricas.horas_promedio_resolucion if metricas.horas_promedio_resolucion is not none else '—' }}</span>
+    <span>Horas promedio de resolución</span>
+  </div>
+</section>
+
+<form class="filtro" method="get" action="/">
+  <label>Estado
+    <select name="estado" onchange="this.form.submit()">
+      <option value="">Todos</option>
+      {% for e in estados %}<option value="{{ e }}" {% if e == filtro %}selected{% endif %}>{{ e | replace('_', ' ') }}</option>{% endfor %}
+    </select>
+  </label>
+</form>
+
+<table class="tabla">
+  <thead><tr><th>#</th><th>Asunto</th><th>Prioridad</th><th>Estado</th><th>Creado</th></tr></thead>
+  <tbody>
+  {% for t in tickets %}
+    <tr>
+      <td>{{ t.id }}</td>
+      <td><a href="/tickets/{{ t.id }}">{{ t.asunto }}</a></td>
+      <td><span class="chip {{ t.prioridad }}">{{ t.prioridad }}</span></td>
+      <td>{{ t.estado | replace('_', ' ') }}</td>
+      <td>{{ t.creado_en.strftime('%Y-%m-%d %H:%M') }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">No hay tickets con ese filtro.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

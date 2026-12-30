@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Mesa de Ayuda{% endblock %}</title>
+  <link rel="stylesheet" href="/static/estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <a class="marca" href="/">Mesa de Ayuda</a>
+    {% if agente %}
+      <nav>
+        <a href="/tickets/nuevo">Nuevo ticket</a>
+        <span class="usuario">{{ agente.nombre }} ({{ agente.rol }})</span>
+        <a href="/salir">Salir</a>
+      </nav>
+    {% endif %}
+  </header>
+  <main class="contenido">
+    {% block contenido %}{% endblock %}
+  </main>
+</body>
+</html>

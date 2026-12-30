@@ -1,0 +1,34 @@
+:root {
+  --fondo: #f5f7fa; --texto: #1f2933; --tenue: #616e7c; --primario: #1f6feb; --borde: #d9e2ec;
+  --baja: #e3f8e9; --media: #e6f0ff; --alta: #fff4d6; --critica: #fde2e1;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, "Segoe UI", sans-serif; background: var(--fondo); color: var(--texto); }
+a { color: var(--primario); }
+.barra { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+  padding: .8rem 1.5rem; background: #fff; border-bottom: 1px solid var(--borde); }
+.barra nav { display: flex; gap: 1rem; align-items: center; }
+.marca { font-weight: 700; text-decoration: none; color: var(--texto); }
+.usuario { color: var(--tenue); }
+.contenido { max-width: 1000px; margin: 1.5rem auto; padding: 0 1rem; }
+.tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 1.5rem; }
+.login { max-width: 380px; margin: 3rem auto; }
+form label { display: block; margin-bottom: .9rem; font-weight: 600; }
+input, select, textarea { display: block; width: 100%; margin-top: .3rem; padding: .55rem; font: inherit;
+  border: 1px solid var(--borde); border-radius: 6px; }
+button { padding: .6rem 1.1rem; font: inherit; border: 0; border-radius: 6px; background: var(--primario);
+  color: #fff; cursor: pointer; }
+.error { background: var(--critica); padding: .6rem; border-radius: 6px; }
+.metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .8rem; margin-bottom: 1rem; }
+.metrica { background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: .8rem; color: var(--tenue); }
+.metrica .valor { display: block; font-size: 1.6rem; font-weight: 700; color: var(--texto); }
+.filtro { max-width: 240px; margin-bottom: 1rem; }
+.tabla { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--borde); }
+.tabla th, .tabla td { padding: .6rem; text-align: left; border-bottom: 1px solid var(--borde); }
+.chip { padding: .15rem .55rem; border-radius: 999px; font-size: .85rem; }
+.chip.baja { background: var(--baja); } .chip.media { background: var(--media); }
+.chip.alta { background: var(--alta); } .chip.critica { background: var(--critica); }
+.datos { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; }
+.datos dt { font-weight: 600; color: var(--tenue); }
+.acciones { display: flex; gap: .6rem; margin-top: 1rem; }
+@media (max-width: 600px) { .tabla th:nth-child(5), .tabla td:nth-child(5) { display: none; } }

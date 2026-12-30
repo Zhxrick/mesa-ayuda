@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.coverage
+htmlcov/
+*.db
+.env
+# Java / Gradle / Android
+target/
+build/
+.gradle/
+local.properties
+*.iml
+.idea/
+# Sistema
+.DS_Store
+Thumbs.db

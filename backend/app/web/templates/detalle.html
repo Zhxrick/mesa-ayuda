@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Ticket {{ ticket.id }} · Mesa de Ayuda{% endblock %}
+{% block contenido %}
+<section class="tarjeta">
+  <p><a href="/">← Volver</a></p>
+  <h1>#{{ ticket.id }} · {{ ticket.asunto }}</h1>
+  <dl class="datos">
+    <dt>Cliente</dt><dd>{{ ticket.cliente.empresa }}</dd>
+    <dt>Categoría</dt><dd>{{ ticket.categoria.nombre }}</dd>
+    <dt>Prioridad</dt><dd><span class="chip {{ ticket.prioridad }}">{{ ticket.prioridad }}</span></dd>
+    <dt>Estado</dt><dd>{{ ticket.estado | replace('_', ' ') }}</dd>
+    <dt>Creado</dt><dd>{{ ticket.creado_en.strftime('%Y-%m-%d %H:%M') }}</dd>
+    <dt>Resuelto</dt><dd>{{ ticket.resuelto_en.strftime('%Y-%m-%d %H:%M') if ticket.resuelto_en else '—' }}</dd>
+  </dl>
+  {% if ticket.descripcion %}<p class="descripcion">{{ ticket.descripcion }}</p>{% endif %}
+
+  {% if siguientes %}
+  <form method="post" action="/tickets/{{ ticket.id }}/estado" class="acciones">
+    {% for s in siguientes %}
+      <button name="estado" value="{{ s }}">Pasar a {{ s | replace('_', ' ') }}</button>
+    {% endfor %}
+  </form>
+  {% else %}
+  <p>Este ticket está cerrado.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,5 @@
+.root { -fx-font-family: "Segoe UI", sans-serif; -fx-font-size: 13px; -fx-background-color: #f5f7fa; }
+.titulo { -fx-font-size: 20px; -fx-font-weight: bold; }
+.error { -fx-text-fill: #b42318; }
+.button { -fx-background-color: #1f6feb; -fx-text-fill: white; -fx-background-radius: 6; }
+.table-view { -fx-background-color: white; }

@@ -1,0 +1,65 @@
+name: Integración continua
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+      - name: Estilo (flake8)
+        run: flake8 app tests
+      - name: Pruebas y cobertura
+        run: pytest --cov=app --cov-report=term-missing --cov-fail-under=80
+      - name: Métricas de complejidad y mantenibilidad (radon)
+        run: |
+          radon cc app -a -s
+          radon mi app -s
+
+  escritorio:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Pruebas y .jar ejecutable
+        run: ./gradlew test shadowJar --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mesa-ayuda-escritorio
+          path: desktop/build/libs/*.jar
+
+  movil:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+      - name: Pruebas y .apk
+        run: ./gradlew testDebugUnitTest assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mesa-ayuda-movil
+          path: mobile/app/build/outputs/apk/debug/*.apk

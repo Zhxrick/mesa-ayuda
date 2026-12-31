@@ -47,3 +47,40 @@ class TestWeb:
         r = cliente.post("/tickets/nuevo", data=datos)
         assert r.status_code == 422
         assert "Revise los datos" in r.text
+
+
+class TestCambioDeEstadoWeb:
+    def _cambiar(self, cliente, ticket_id, estado):
+        return cliente.post(f"/tickets/{ticket_id}/estado", data={"estado": estado}, follow_redirects=False)
+
+    def _ingresar(self, cliente):
+        cliente.post("/login", data={"correo": "ana@test.co", "clave": CLAVE})
+
+    def test_cambio_permitido_vuelve_al_detalle(self, cliente, ticket):
+        self._ingresar(cliente)
+        r = self._cambiar(cliente, ticket["id"], "en_proceso")
+        assert r.status_code == 303 and r.headers["location"] == f"/tickets/{ticket['id']}"
+        assert "Pasar a resuelto" in cliente.get(f"/tickets/{ticket['id']}").text
+
+    def test_cambio_no_permitido_muestra_el_motivo(self, cliente, ticket):
+        self._ingresar(cliente)
+        r = self._cambiar(cliente, ticket["id"], "cerrado")
+        assert r.status_code == 409
+        assert "No se puede pasar de" in r.text
+        assert "Pasar a en proceso" in r.text
+
+    def test_estado_desconocido_muestra_error(self, cliente, ticket):
+        self._ingresar(cliente)
+        r = self._cambiar(cliente, ticket["id"], "inventado")
+        assert r.status_code == 422
+        assert "El estado indicado no existe" in r.text
+
+    def test_ticket_inexistente_vuelve_al_inicio(self, cliente):
+        self._ingresar(cliente)
+        r = self._cambiar(cliente, 999, "en_proceso")
+        assert r.status_code == 303 and r.headers["location"] == "/"
+
+    def test_sin_sesion_no_cambia_el_estado(self, cliente, ticket, auth):
+        r = self._cambiar(cliente, ticket["id"], "en_proceso")
+        assert r.headers["location"] == "/login"
+        assert cliente.get(f"/api/tickets/{ticket['id']}", headers=auth).json()["estado"] == "abierto"

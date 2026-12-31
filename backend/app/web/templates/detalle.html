@@ -4,6 +4,7 @@
 <section class="tarjeta">
   <p><a href="/">← Volver</a></p>
   <h1>#{{ ticket.id }} · {{ ticket.asunto }}</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   <dl class="datos">
     <dt>Cliente</dt><dd>{{ ticket.cliente.empresa }}</dd>
     <dt>Categoría</dt><dd>{{ ticket.categoria.nombre }}</dd>

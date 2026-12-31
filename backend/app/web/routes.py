@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_session
-from app.models import Agente, Categoria, Cliente, Estado, Prioridad
+from app.models import Agente, Categoria, Cliente, Estado, Prioridad, Ticket
 from app.schemas import TicketEntrada
 from app.security import crear_token, leer_token, verificar_clave
 from app.services import tickets as servicio
@@ -25,6 +25,25 @@ def _agente_web(request: Request, session: Session) -> Agente | None:
 
 def _a_login() -> RedirectResponse:
     return RedirectResponse("/login", status_code=303)
+
+
+def _pagina_nuevo(request: Request, session: Session, agente: Agente, error: str | None = None,
+                  codigo: int = 200) -> HTMLResponse:
+    return plantillas.TemplateResponse(request, "nuevo.html", {
+        "agente": agente,
+        "error": error,
+        "clientes": session.scalars(select(Cliente)).all(),
+        "categorias": session.scalars(select(Categoria)).all(),
+        "prioridades": [p.value for p in Prioridad],
+    }, status_code=codigo)
+
+
+def _pagina_detalle(request: Request, agente: Agente, ticket: Ticket, error: str | None = None,
+                    codigo: int = 200) -> HTMLResponse:
+    siguientes = [e.value for e in Estado if e in servicio.TRANSICIONES[Estado(ticket.estado)]]
+    return plantillas.TemplateResponse(request, "detalle.html", {
+        "agente": agente, "ticket": ticket, "siguientes": siguientes, "error": error,
+    }, status_code=codigo)
 
 
 @router.get("/login", response_class=HTMLResponse)
@@ -71,12 +90,7 @@ def ver_nuevo(request: Request, session: Session = Depends(get_session)):
     agente = _agente_web(request, session)
     if agente is None:
         return _a_login()
-    return plantillas.TemplateResponse(request, "nuevo.html", {
-        "agente": agente, "error": None,
-        "clientes": session.scalars(select(Cliente)).all(),
-        "categorias": session.scalars(select(Categoria)).all(),
-        "prioridades": [p.value for p in Prioridad],
-    })
+    return _pagina_nuevo(request, session, agente)
 
 
 @router.post("/tickets/nuevo")
@@ -91,12 +105,7 @@ def crear(request: Request, asunto: str = Form(...), descripcion: str = Form("")
                               cliente_id=cliente_id, categoria_id=categoria_id)
         ticket = servicio.crear_ticket(session, datos, agente.id)
     except (ValueError, servicio.NoEncontradoError) as error:
-        return plantillas.TemplateResponse(request, "nuevo.html", {
-            "agente": agente, "error": f"Revise los datos: {error}",
-            "clientes": session.scalars(select(Cliente)).all(),
-            "categorias": session.scalars(select(Categoria)).all(),
-            "prioridades": [p.value for p in Prioridad],
-        }, status_code=422)
+        return _pagina_nuevo(request, session, agente, f"Revise los datos: {error}", codigo=422)
     return RedirectResponse(f"/tickets/{ticket.id}", status_code=303)
 
 
@@ -109,18 +118,23 @@ def ver_detalle(request: Request, ticket_id: int, session: Session = Depends(get
         ticket = servicio.obtener_ticket(session, ticket_id)
     except servicio.NoEncontradoError:
         return RedirectResponse("/", status_code=303)
-    siguientes = [e.value for e in servicio.TRANSICIONES[Estado(ticket.estado)]]
-    return plantillas.TemplateResponse(request, "detalle.html",
-                                       {"agente": agente, "ticket": ticket, "siguientes": siguientes, "error": None})
+    return _pagina_detalle(request, agente, ticket)
 
 
 @router.post("/tickets/{ticket_id}/estado")
 def cambiar_estado(request: Request, ticket_id: int, estado: str = Form(...),
                    session: Session = Depends(get_session)):
-    if _agente_web(request, session) is None:
+    agente = _agente_web(request, session)
+    if agente is None:
         return _a_login()
     try:
+        ticket = servicio.obtener_ticket(session, ticket_id)
+    except servicio.NoEncontradoError:
+        return RedirectResponse("/", status_code=303)
+    if estado not in {e.value for e in Estado}:
+        return _pagina_detalle(request, agente, ticket, "El estado indicado no existe", codigo=422)
+    try:
         servicio.cambiar_estado(session, ticket_id, Estado(estado))
-    except (ValueError, servicio.NoEncontradoError):
-        pass  # La página de detalle vuelve a mostrar solo los estados permitidos.
+    except servicio.ReglaNegocioError as error:
+        return _pagina_detalle(request, agente, ticket, str(error), codigo=409)
     return RedirectResponse(f"/tickets/{ticket_id}", status_code=303)

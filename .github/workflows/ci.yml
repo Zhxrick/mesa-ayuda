@@ -2,7 +2,7 @@ name: Integración continua
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
 
 jobs:
